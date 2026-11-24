@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -21,41 +22,42 @@ import java.util.concurrent.TimeoutException;
 @Component
 @RequiredArgsConstructor
 @Slf4j
+@ConditionalOnProperty(name = "algashop.messaging.outbox.enabled", havingValue = "false", matchIfMissing = true)
 public class KafkaOrderIntegrationCommandPublisher implements ForPublishingOrderIntegrationCommands {
 
-	private final KafkaTemplate<String, Object> kafkaTemplate;
-	private final AlgaShopMessagingKafkaProperties properties;
-	private final BeanValidationUtil beanValidationUtil;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final AlgaShopMessagingKafkaProperties properties;
+    private final BeanValidationUtil beanValidationUtil;
 
-	@Override
-	public void send(IntegrationCommand command) {
-		beanValidationUtil.validate(command);
-		SendResult<String, Object> result = null;
-		try {
-			ProducerRecord<String, Object> record = new ProducerRecord<>(
-					properties.getOrderCommandTopicName(),
-					command.getAggregateId(),
-					command);
+    @Override
+    public void send(IntegrationCommand command) {
+        beanValidationUtil.validate(command);
+        SendResult<String, Object> result = null;
+        try {
+            ProducerRecord<String, Object> record = new ProducerRecord<>(
+                    properties.getOrderCommandTopicName(),
+                    command.getAggregateId(),
+                    command);
 
-			if (command.getIdempotencyKey() != null) {
-				record.headers().add("idempotency-key", command.getIdempotencyKey().toString().getBytes());
-			}
+            if (command.getIdempotencyKey() != null) {
+                record.headers().add("idempotency-key", command.getIdempotencyKey().toString().getBytes());
+            }
 
-			result = kafkaTemplate.send(record).get(40, TimeUnit.SECONDS);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			throw new CommandPublishingException("Interrupted while publishing", command, e);
-		} catch (TimeoutException | ExecutionException | KafkaException e) {
-			throw new CommandPublishingException("Failed to publish", command, e);
-		}
+            result = kafkaTemplate.send(record).get(40, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new CommandPublishingException("Interrupted while publishing", command, e);
+        } catch (TimeoutException | ExecutionException | KafkaException e) {
+            throw new CommandPublishingException("Failed to publish", command, e);
+        }
 
-		RecordMetadata metadata = result.getRecordMetadata();
+        RecordMetadata metadata = result.getRecordMetadata();
 
-		log.info("Publihed {} to {}-{} at offset {}",
-				command.getClass().getSimpleName(),
-				metadata.topic(),
-				metadata.partition(),
-				metadata.offset()
-		);
-	}
+        log.info("Publihed {} to {}-{} at offset {}",
+                command.getClass().getSimpleName(),
+                metadata.topic(),
+                metadata.partition(),
+                metadata.offset()
+        );
+    }
 }
