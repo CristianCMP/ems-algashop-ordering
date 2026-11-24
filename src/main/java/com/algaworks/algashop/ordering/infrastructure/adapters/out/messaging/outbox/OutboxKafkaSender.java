@@ -12,6 +12,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -21,42 +22,42 @@ import java.util.concurrent.TimeoutException;
 @Slf4j
 public class OutboxKafkaSender {
 
-	private final KafkaTemplate<String, byte[]> kafkaTemplate;
-	private final OutboxProperties outboxProperties;
+    private final KafkaTemplate<String, byte[]> kafkaTemplate;
+    private final OutboxProperties outboxProperties;
 
-	public OutboxKafkaSender(@Qualifier("outboxKafkaTemplate") KafkaTemplate<String, byte[]> kafkaTemplate,
-	                         OutboxProperties outboxProperties) {
-		this.kafkaTemplate = kafkaTemplate;
-		this.outboxProperties = outboxProperties;
-	}
+    public OutboxKafkaSender(@Qualifier("outboxKafkaTemplate") KafkaTemplate<String, byte[]> kafkaTemplate,
+                             OutboxProperties outboxProperties) {
+        this.kafkaTemplate = kafkaTemplate;
+        this.outboxProperties = outboxProperties;
+    }
 
-	public void send(OutboxMessage message) {
-		ProducerRecord<String, byte[]> record = new ProducerRecord<>(
-				message.getChannelName(),
-				message.getAggregateId(),
-				message.getPayload().getBytes(StandardCharsets.UTF_8)
-		);
+    public void send(OutboxMessage message) {
+        ProducerRecord<String, byte[]> record = new ProducerRecord<>(
+                message.getChannelName(),
+                message.getAggregateId(),
+                message.getPayload().getBytes(StandardCharsets.UTF_8)
+        );
 
-		record.headers().add(KafkaConfig.TYPE_ID_HEADER, message.getEventType().getBytes(StandardCharsets.UTF_8));
-		record.headers().add(KafkaConfig.IDEMPOTENCY_KEY_HEADER, message.getId().toString().getBytes(StandardCharsets.UTF_8));
+        record.headers().add(KafkaConfig.TYPE_ID_HEADER, message.getEventType().getBytes(StandardCharsets.UTF_8));
+        record.headers().add(KafkaConfig.IDEMPOTENCY_KEY_HEADER, message.getId().toString().getBytes(StandardCharsets.UTF_8));
 
-		SendResult<String, byte[]> result = doSend(record);
+        SendResult<String, byte[]> result = doSend(record);
 
-		RecordMetadata metadata = result.getRecordMetadata();
-		log.info("Published {} from outbox to {}-{} at offset {} | messageId={} aggregateId={}",
-				message.getEventType(), metadata.topic(), metadata.partition(),
-				metadata.offset(), message.getId(), message.getAggregateId());
+        RecordMetadata metadata = result.getRecordMetadata();
+        log.info("Published {} from outbox to {}-{} at offset {} | messageId={} aggregateId={}",
+                message.getEventType(), metadata.topic(), metadata.partition(),
+                metadata.offset(), message.getId(), message.getAggregateId());
 
-	}
+    }
 
-	private SendResult<String, byte[]> doSend(ProducerRecord<String, byte[]> record) {
-		try {
-			return kafkaTemplate.send(record).get(outboxProperties.getSendTimeout().toMillis(), TimeUnit.MILLISECONDS);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			throw new OutboxSendException("Interrupted while publishing", e);
-		} catch (ExecutionException | TimeoutException | KafkaException e) {
-			throw new OutboxSendException("Fail to publish", e);
-		}
-	}
+    private SendResult<String, byte[]> doSend(ProducerRecord<String, byte[]> record) {
+        try {
+            return kafkaTemplate.send(record).get(outboxProperties.getSendTimeout().toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OutboxSendException("Interrupted while publishing", e);
+        } catch (ExecutionException | TimeoutException | KafkaException e) {
+            throw new OutboxSendException("Fail to publish", e);
+        }
+    }
 }
