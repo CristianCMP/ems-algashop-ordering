@@ -1,10 +1,25 @@
 package com.algaworks.algashop.ordering.core.application.order.event;
 
 import com.algaworks.algashop.ordering.core.application.IntegrationEvent;
+import com.algaworks.algashop.ordering.core.application.order.snapshot.BillingSnapshot;
+import com.algaworks.algashop.ordering.core.application.order.snapshot.OrderItemSnapshot;
+import com.algaworks.algashop.ordering.core.application.order.snapshot.PaymentSnapshot;
+import com.algaworks.algashop.ordering.core.application.order.snapshot.ShippingSnapshot;
 import com.algaworks.algashop.ordering.core.domain.model.IdGenerator;
-import lombok.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -12,20 +27,44 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderPlacedIntegrationEvent implements IntegrationEvent {
-	private UUID idempotencyKey = IdGenerator.generateTimeBasedUUID();
 
-	private String orderId;
-	private UUID customerId;
-	private OffsetDateTime placedAt;
+    @Builder.Default
+    @NotNull
+    private UUID idempotencyKey = IdGenerator.generateTimeBasedUUID();
 
-	public OrderPlacedIntegrationEvent(String orderId, UUID customerId, OffsetDateTime placedAt) {
-		this.placedAt = placedAt;
-		this.customerId = customerId;
-		this.orderId = orderId;
-	}
+    @NotBlank
+    private String orderId;
 
-	@Override
-	public String getAggregateId() {
-		return orderId;
-	}
+    @NotNull
+    private UUID customerId;
+
+    @NotNull
+    private OffsetDateTime placedAt;
+
+    @NotNull
+    @Positive
+    private BigDecimal totalAmount;
+
+    @Builder.Default
+    @NotNull
+    @Size(min = 1)
+    @Valid
+    private List<OrderItemSnapshot> items = new ArrayList<>();
+
+    @NotNull
+    @Valid
+    private PaymentSnapshot payment;
+
+    @NotNull
+    @Valid
+    private ShippingSnapshot shipping;
+
+    @NotNull
+    @Valid
+    private BillingSnapshot billing;
+
+    @Override
+    public String getAggregateId() {
+        return orderId;
+    }
 }

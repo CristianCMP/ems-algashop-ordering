@@ -1,6 +1,7 @@
 package com.algaworks.algashop.ordering.core.application.checkout;
 
-import com.algaworks.algashop.ordering.core.application.checkout.command.OrderSnapshotAssembler;
+import com.algaworks.algashop.ordering.core.application.order.event.OrderPlacedIntegrationEventAssembler;
+import com.algaworks.algashop.ordering.core.application.order.snapshot.OrderSnapshotAssembler;
 import com.algaworks.algashop.ordering.core.application.checkout.command.ProcessAcceptedCheckoutIntegrationCommand;
 import com.algaworks.algashop.ordering.core.application.order.event.OrderPlacedIntegrationEvent;
 import com.algaworks.algashop.ordering.core.domain.model.order.Order;
@@ -27,6 +28,8 @@ public class ProcessAcceptedCheckoutApplicationService implements ForProcessingC
 	private final OrderSnapshotAssembler orderSnapshotAssembler;
 	private final ForPublishingOrderIntegrationEvents forPublishingOrderIntegrationEvents;
 
+	private final OrderPlacedIntegrationEventAssembler orderPlacedIntegrationEventAssembler;
+
 	@Override
 	@Transactional
 	public void process(ProcessAcceptedCheckoutIntegrationCommand event) {
@@ -49,11 +52,7 @@ public class ProcessAcceptedCheckoutApplicationService implements ForProcessingC
 		}
 
 		forPublishingOrderIntegrationEvents.send(
-				new OrderPlacedIntegrationEvent(
-						orderId.toString(),
-						order.customerId().value(),
-						order.placedAt()
-				)
+				orderPlacedIntegrationEventAssembler.toIntegrationEvent(order)
 		);
 	}
 

@@ -55,7 +55,7 @@ public class OrdersPersistenceProvider implements Orders {
         persistenceRepository.findById(orderId)
                 .ifPresentOrElse(
                         (persistenceEntity) -> update(aggregateRoot, persistenceEntity),
-                        ()-> insert(aggregateRoot)
+                        () -> insert(aggregateRoot)
                 );
     }
 
