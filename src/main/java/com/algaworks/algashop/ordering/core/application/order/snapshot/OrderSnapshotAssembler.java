@@ -83,8 +83,13 @@ public class OrderSnapshotAssembler {
     }
 
     private OrderItemSnapshot toSnapshot(OrderItem item) {
-        return new OrderItemSnapshot(item.id().toString(), item.productId().value(), item.productName().value(),
-                item.price().value(), item.quantity().value(), item.totalAmount().value());
+        return new OrderItemSnapshot(item.id().toString(),
+                item.orderId().toString(),
+                item.productId().value(),
+                item.productName().value(),
+                item.price().value(),
+                item.quantity().value(),
+                item.totalAmount().value());
     }
 
     private Billing toDomain(BillingSnapshot billing) {

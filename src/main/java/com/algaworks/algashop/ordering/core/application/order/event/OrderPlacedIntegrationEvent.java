@@ -11,10 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -28,43 +25,43 @@ import java.util.UUID;
 @NoArgsConstructor
 public class OrderPlacedIntegrationEvent implements IntegrationEvent {
 
-    @Builder.Default
-    @NotNull
-    private UUID idempotencyKey = IdGenerator.generateTimeBasedUUID();
+	@Builder.Default
+	@NotNull
+	private UUID idempotencyKey = IdGenerator.generateTimeBasedUUID();
 
-    @NotBlank
-    private String orderId;
+	@NotBlank
+	private String orderId;
 
-    @NotNull
-    private UUID customerId;
+	@NotNull
+	private UUID customerId;
 
-    @NotNull
-    private OffsetDateTime placedAt;
+	@NotNull
+	private OffsetDateTime placedAt;
 
-    @NotNull
-    @Positive
-    private BigDecimal totalAmount;
+	@NotNull
+	@Positive
+	private BigDecimal totalAmount;
 
-    @Builder.Default
-    @NotNull
-    @Size(min = 1)
-    @Valid
-    private List<OrderItemSnapshot> items = new ArrayList<>();
+	@Builder.Default
+	@NotNull
+	@Size(min = 1)
+	@Valid
+	private List<OrderItemSnapshot> items = new ArrayList<>();
 
-    @NotNull
-    @Valid
-    private PaymentSnapshot payment;
+	@NotNull
+	@Valid
+	private PaymentSnapshot payment;
 
-    @NotNull
-    @Valid
-    private ShippingSnapshot shipping;
+	@NotNull
+	@Valid
+	private ShippingSnapshot shipping;
 
-    @NotNull
-    @Valid
-    private BillingSnapshot billing;
+	@NotNull
+	@Valid
+	private BillingSnapshot billing;
 
-    @Override
-    public String getAggregateId() {
-        return orderId;
-    }
+	@Override
+	public String getAggregateId() {
+		return orderId;
+	}
 }
