@@ -29,14 +29,12 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
         CustomerPersistenceEntityDisassembler.class,
         SpringDataAuditingConfig.class
 })
-//@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-//@TestPropertySource(properties = "spring.flyway.locations=classpath:classpath:db/migration,classpath:db/clean")
 @TestPropertySource(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/testdata")
 class ShoppingCartsPersistenceProviderIT extends AbstractPersistenceIT {
 
-    private final ShoppingCartsPersistenceProvider persistenceProvider;
-    private final CustomersPersistenceProvider customersPersistenceProvider;
-    private final ShoppingCartPersistenceEntityRepository entityRepository;
+    private ShoppingCartsPersistenceProvider persistenceProvider;
+    private CustomersPersistenceProvider customersPersistenceProvider;
+    private ShoppingCartPersistenceEntityRepository entityRepository;
 
     @Autowired
     public ShoppingCartsPersistenceProviderIT(ShoppingCartsPersistenceProvider persistenceProvider,
@@ -46,16 +44,6 @@ class ShoppingCartsPersistenceProviderIT extends AbstractPersistenceIT {
         this.customersPersistenceProvider = customersPersistenceProvider;
         this.entityRepository = entityRepository;
     }
-
-//    Removed because the annotation @TestPropertySource
-//    @BeforeEach
-//    public void setup() {
-//        if (!customersPersistenceProvider.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-//            customersPersistenceProvider.add(
-//                    CustomerTestDataBuilder.existingCustomer().build()
-//            );
-//        }
-//    }
 
     @Test
     public void shouldAddAndFindShoppingCart() {
@@ -87,7 +75,7 @@ class ShoppingCartsPersistenceProviderIT extends AbstractPersistenceIT {
         assertThat(persistenceProvider.exists(shoppingCart.id())).isFalse();
         assertThat(entityRepository.findById(shoppingCart.id().value())).isEmpty();
     }
-
+    
     @Test
     public void shouldRemoveShoppingCartByEntity() {
         Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
@@ -124,7 +112,7 @@ class ShoppingCartsPersistenceProviderIT extends AbstractPersistenceIT {
 
         ShoppingCart cart1 = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart1);
-
+        
         Customer otherCustomer = CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).build();
         customersPersistenceProvider.add(otherCustomer);
 
@@ -135,7 +123,7 @@ class ShoppingCartsPersistenceProviderIT extends AbstractPersistenceIT {
 
         assertThat(finalCount).isEqualTo(initialCount + 2);
     }
-
+    
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void shouldAddAndFindWhenNoTransaction() {

@@ -11,4 +11,5 @@ public class MockJwtDecoderConfig {
     public JwtDecoder jwtDecoder() {
         return MockJwtFactory.createMockJwtDecoder();
     }
+
 }

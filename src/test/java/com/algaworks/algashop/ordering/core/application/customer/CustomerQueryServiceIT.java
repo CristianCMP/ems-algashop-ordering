@@ -26,7 +26,7 @@ import org.springframework.data.domain.Sort;
 //@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 //@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 //@Transactional
-public class CustomerQueryServiceIT extends AbstractApplicationIT {
+class CustomerQueryServiceIT extends AbstractApplicationIT {
 
     @Autowired
     private ForQueryingCustomers queryService;

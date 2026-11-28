@@ -12,7 +12,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class ShoppingCartQueryServiceIT extends AbstractApplicationIT {
+class ShoppingCartQueryServiceIT
+        extends AbstractApplicationIT {
 
     @Autowired
     private ForQueryingShoppingCarts queryService;
@@ -50,4 +51,6 @@ class ShoppingCartQueryServiceIT extends AbstractApplicationIT {
                 o -> Assertions.assertThat(o.getCustomerId()).isEqualTo(shoppingCart.customerId().value())
         );
     }
+
+
 }

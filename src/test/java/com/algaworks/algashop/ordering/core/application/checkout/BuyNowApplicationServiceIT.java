@@ -23,7 +23,7 @@ import java.util.Optional;
 
 //@WithMockUser
 //@WithMockJwt
-class BuyNowApplicationServiceIT  extends AbstractApplicationIT {
+class BuyNowApplicationServiceIT extends AbstractApplicationIT {
 
     @Autowired
     private BuyNowApplicationService buyNowApplicationService;

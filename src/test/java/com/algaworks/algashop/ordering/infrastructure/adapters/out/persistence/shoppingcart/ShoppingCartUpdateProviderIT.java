@@ -36,10 +36,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 class ShoppingCartUpdateProviderIT extends AbstractPersistenceIT {
 
-    private final ShoppingCartsPersistenceProvider persistenceProvider;
-    private final CustomersPersistenceProvider customersPersistenceProvider;
-    private final ShoppingCartPersistenceEntityRepository entityRepository;
-    private final ShoppingCartUpdateProvider shoppingCartUpdateProvider;
+    private ShoppingCartsPersistenceProvider persistenceProvider;
+    private CustomersPersistenceProvider customersPersistenceProvider;
+    private ShoppingCartPersistenceEntityRepository entityRepository;
+
+    private ShoppingCartUpdateProvider shoppingCartUpdateProvider;
 
     @Autowired
     public ShoppingCartUpdateProviderIT(ShoppingCartsPersistenceProvider persistenceProvider,

@@ -1,11 +1,11 @@
 package com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.order;
 
-
 import com.algaworks.algashop.ordering.core.domain.model.order.Order;
 import com.algaworks.algashop.ordering.core.domain.model.order.OrderItem;
 import com.algaworks.algashop.ordering.core.domain.model.order.OrderTestDataBuilder;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.customer.CustomerPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,9 +31,8 @@ class OrderPersistenceEntityAssemblerTest {
     private OrderPersistenceEntityAssembler assembler;
 
     @BeforeEach
-    public void setUp() {
-        Mockito
-                .when(customerPersistenceEntityRepository.getReferenceById(Mockito.any(UUID.class)))
+    public void setup() {
+        Mockito.when(customerPersistenceEntityRepository.getReferenceById(Mockito.any(UUID.class)))
                 .then(a -> {
                     UUID customerId = a.getArgument(0, UUID.class);
                     return CustomerPersistenceEntityTestDataBuilder.aCustomer().id(customerId).build();
@@ -41,13 +40,12 @@ class OrderPersistenceEntityAssemblerTest {
     }
 
     @Test
-    void shouldToDomain() {
+    void shouldConvertToDomain() {
         Order order = OrderTestDataBuilder.anOrder().build();
         OrderPersistenceEntity orderPersistenceEntity = assembler.fromDomain(order);
-
         assertThat(orderPersistenceEntity).satisfies(
-                p -> assertThat(p.getId()).isEqualTo(order.id().value().toLong()),
-                p -> assertThat(p.getCustomerId()).isEqualTo(order.customerId().value()),
+                p-> assertThat(p.getId()).isEqualTo(order.id().value().toLong()),
+                p-> assertThat(p.getCustomerId()).isEqualTo(order.customerId().value()),
                 p -> assertThat(p.getTotalAmount()).isEqualTo(order.totalAmount().value()),
                 p -> assertThat(p.getTotalItems()).isEqualTo(order.totalItems().value()),
                 p -> assertThat(p.getStatus()).isEqualTo(order.status().name()),
@@ -64,37 +62,36 @@ class OrderPersistenceEntityAssemblerTest {
         Order order = OrderTestDataBuilder.anOrder().withItems(false).build();
         OrderPersistenceEntity orderPersistenceEntity = OrderPersistenceEntityTestDataBuilder.existingOrder().build();
 
-        assertThat(order.items()).isEmpty();
-        assertThat(orderPersistenceEntity.getItems()).isNotEmpty();
+        Assertions.assertThat(order.items()).isEmpty();
+        Assertions.assertThat(orderPersistenceEntity.getItems()).isNotEmpty();
 
         assembler.merge(orderPersistenceEntity, order);
 
-        assertThat(orderPersistenceEntity.getItems()).isEmpty();
+        Assertions.assertThat(orderPersistenceEntity.getItems()).isEmpty();
     }
 
     @Test
-    void givenOrderWithItems_shouldAddToPersistenceEntityItems() {
+    void givenOrderWithItems_shouldAddToPersistenceEntity() {
         Order order = OrderTestDataBuilder.anOrder().withItems(true).build();
-        OrderPersistenceEntity orderPersistenceEntity = OrderPersistenceEntityTestDataBuilder.existingOrder().items(new HashSet<>()).build();
+        OrderPersistenceEntity persistenceEntity = OrderPersistenceEntityTestDataBuilder.existingOrder().items(new HashSet<>()).build();
 
-        assertThat(order.items()).isNotEmpty();
-        assertThat(orderPersistenceEntity.getItems()).isEmpty();
+        Assertions.assertThat(order.items()).isNotEmpty();
+        Assertions.assertThat(persistenceEntity.getItems()).isEmpty();
 
-        assembler.merge(orderPersistenceEntity, order);
+        assembler.merge(persistenceEntity, order);
 
-        assertThat(orderPersistenceEntity.getItems()).isNotEmpty();
-        assertThat(orderPersistenceEntity.getItems().size()).isEqualTo(order.items().size());
+        Assertions.assertThat(persistenceEntity.getItems()).isNotEmpty();
+        Assertions.assertThat(persistenceEntity.getItems().size()).isEqualTo(order.items().size());
     }
 
     @Test
-    void givenOrderWithItems_shouldRemovedMergeCorrectly() {
+    void givenOrderWithItems_whenMerge_shouldRemoveMergeCorrectly() {
         Order order = OrderTestDataBuilder.anOrder().withItems(true).build();
 
-        assertThat(order.items().size()).isEqualTo(2);
+        Assertions.assertThat(order.items().size()).isEqualTo(2);
 
-        Set<OrderItemPersistenceEntity> orderItemPersistenceEntities = order.items()
-                .stream()
-                .map(assembler::fromDomain)
+        Set<OrderItemPersistenceEntity> orderItemPersistenceEntities = order.items().stream()
+                .map(i -> assembler.fromDomain(i))
                 .collect(Collectors.toSet());
 
         OrderPersistenceEntity persistenceEntity = OrderPersistenceEntityTestDataBuilder.existingOrder()
@@ -106,5 +103,8 @@ class OrderPersistenceEntityAssemblerTest {
 
         assembler.merge(persistenceEntity, order);
 
+        Assertions.assertThat(persistenceEntity.getItems()).isNotEmpty();
+        Assertions.assertThat(persistenceEntity.getItems().size()).isEqualTo(order.items().size());
     }
+
 }

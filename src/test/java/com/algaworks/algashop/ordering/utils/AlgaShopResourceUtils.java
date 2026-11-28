@@ -18,5 +18,5 @@ public class AlgaShopResourceUtils {
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 }

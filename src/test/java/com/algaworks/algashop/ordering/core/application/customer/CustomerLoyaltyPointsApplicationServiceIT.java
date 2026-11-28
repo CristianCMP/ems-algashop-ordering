@@ -17,7 +17,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.UUID;
 
-public class CustomerLoyaltyPointsApplicationServiceIT extends AbstractApplicationIT {
+class CustomerLoyaltyPointsApplicationServiceIT
+        extends AbstractApplicationIT {
 
     @Autowired
     private CustomerLoyaltyPointsApplicationService loyaltyPointsService;

@@ -9,7 +9,6 @@ import java.lang.annotation.RetentionPolicy;
 @WithSecurityContext(factory = WithMockJwtSecurityContextFactory.class)
 public @interface WithMockJwt {
     String subject() default "6e148bd5-47f6-4022-b9da-07cfaa294f7a";
-
     String[] scopes() default {
             "orders:read",
             "orders:write",
@@ -18,9 +17,7 @@ public @interface WithMockJwt {
             "customers:read",
             "customers:write"
     };
-
     String role() default "CUSTOMER";
-
     String[] audiences() default {"ecommerce-web-app"};
 
 }
