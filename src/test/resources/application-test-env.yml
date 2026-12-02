@@ -51,6 +51,8 @@ spring:
       spring.json.type.mapping:
         ProductCatalog.ProductDelistedIntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductDelistedIntegrationEvent,
         ProductCatalog.ProductListedIntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductListedIntegrationEvent,
+        ProductCatalog.ProductRestockedIntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductRestockedIntegrationEvent,
+        ProductCatalog.ProductSoldOutIntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductSoldOutIntegrationEvent,
         ProductCatalog.ProductPriceChangedIntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductPriceChangedIntegrationEvent,
         ProductCatalog.ProductPriceChangedV2IntegrationEvent:com.algaworks.algashop.ordering.core.application.product.event.ProductPriceChangedV2IntegrationEvent,
         Ordering.OrderPlacedIntegrationEvent:com.algaworks.algashop.ordering.core.application.order.event.OrderPlacedIntegrationEvent,
@@ -101,9 +103,11 @@ algashop:
       order-event-topic-name: ordering.order.events
       order-command-topic-name: ordering.order.commands
       invoice-event-topic-name: billing.invoice.events
+      stock-event-topic-name: product-catalog.stock.events
       product-events-consumer-group: ordering.product-events
       order-commands-consumer-group: ordering.order-commands
       invoice-events-consumer-group: ordering.invoice-events
+      stock-events-consumer-group: ordering.stock-events
     outbox:
       enabled: true
       send-timeout: PT5S
