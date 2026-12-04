@@ -19,6 +19,6 @@ public class OutboxOrderIntegrationCommandPublisher implements ForPublishingOrde
 
 	@Override
 	public void send(IntegrationCommand command) {
-		recorder.record(properties.getOrderCommandTopicName(), command.getAggregateId(), command);
+//		recorder.record(properties.getOrderCommandTopicName(), command.getAggregateId(), command);
 	}
 }
