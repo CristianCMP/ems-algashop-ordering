@@ -1,6 +1,7 @@
 package com.algaworks.algashop.ordering.core.application.product.event;
 
-import com.algaworks.algashop.ordering.core.application.IntegrationEvent;
+import com.algaworks.algashop.ordering.core.application.InboundIntegrationEvent;
+import com.algaworks.algashop.ordering.core.application.OutboundIntegrationEvent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,12 +14,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductDelistedIntegrationEvent implements IntegrationEvent {
+public class ProductDelistedIntegrationEvent implements InboundIntegrationEvent {
     private UUID productId;
     private OffsetDateTime delistedAt;
-
-    @Override
-    public String getAggregateId() {
-        return productId.toString();
-    }
 }
