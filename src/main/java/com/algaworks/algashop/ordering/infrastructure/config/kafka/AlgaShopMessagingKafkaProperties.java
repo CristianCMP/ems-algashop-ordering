@@ -18,17 +18,11 @@ public class AlgaShopMessagingKafkaProperties {
 	private String orderEventTopicName;
 
 	@NotBlank
-	private String invoiceEventTopicName;
-
-	@NotBlank
-	private String stockEventTopicName;
-
-	@NotBlank
 	private String productEventsConsumerGroup;
 
 	@NotBlank
-	private String invoiceEventsConsumerGroup;
+	private String billingInvoiceCommandsTopicName;
 
 	@NotBlank
-	private String stockEventsConsumerGroup;
+	private String sagaRepliesTopicName;
 }

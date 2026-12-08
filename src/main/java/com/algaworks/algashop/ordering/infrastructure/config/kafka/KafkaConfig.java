@@ -66,16 +66,6 @@ public class KafkaConfig {
 		return createDeadLetterTopic(properties.getOrderEventTopicName());
 	}
 
-	@Bean
-	public NewTopic invoiceEventsDlt(AlgaShopMessagingKafkaProperties properties) {
-		return createDeadLetterTopic(properties.getInvoiceEventTopicName());
-	}
-
-	@Bean
-	public NewTopic stockEventsDlt(AlgaShopMessagingKafkaProperties properties) {
-		return createDeadLetterTopic(properties.getStockEventTopicName());
-	}
-
 	private NewTopic createDeadLetterTopic(String originTopicName) {
 		return TopicBuilder.name(DLT_PREFIX + originTopicName)
 				.partitions(TOPIC_PARTITIONS)
@@ -90,6 +80,22 @@ public class KafkaConfig {
 	@Bean
 	public NewTopic ordersEventTopic(AlgaShopMessagingKafkaProperties properties) {
 		return TopicBuilder.name(properties.getOrderEventTopicName())
+				.partitions(TOPIC_PARTITIONS)
+				.replicas(TOPIC_REPLICAS)
+				.configs(Map.of(
+						"min.insync.replicas", "2"
+				))
+				.build();
+	}
+
+	@Bean
+	public NewTopic sagaRepliesDlt(AlgaShopMessagingKafkaProperties properties) {
+		return createDeadLetterTopic(properties.getSagaRepliesTopicName());
+	}
+
+	@Bean
+	public NewTopic sagaRepliesTopic(AlgaShopMessagingKafkaProperties properties) {
+		return TopicBuilder.name(properties.getSagaRepliesTopicName())
 				.partitions(TOPIC_PARTITIONS)
 				.replicas(TOPIC_REPLICAS)
 				.configs(Map.of(

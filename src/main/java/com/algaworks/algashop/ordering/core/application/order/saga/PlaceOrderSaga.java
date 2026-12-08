@@ -10,94 +10,100 @@ import java.util.UUID;
 
 public class PlaceOrderSaga {
 
-	private final UUID sagaId;
-	private final OrderId orderId;
-	private SagaStatus status;
-	private PlaceOrderSagaStep step;
-	private long version;
+    private final UUID sagaId;
+    private final OrderId orderId;
+    private SagaStatus status;
+    private PlaceOrderSagaStep step;
+    private long version;
 
-	private PlaceOrderSaga(UUID sagaId, OrderId orderId, SagaStatus status, PlaceOrderSagaStep step, long version) {
-		this.sagaId = Objects.requireNonNull(sagaId);
-		this.orderId = Objects.requireNonNull(orderId);
-		this.status = Objects.requireNonNull(status);
-		this.step = Objects.requireNonNull(step);
-		this.version = version;
-	}
+    private PlaceOrderSaga(UUID sagaId, OrderId orderId, SagaStatus status, PlaceOrderSagaStep step, long version) {
+        this.sagaId = Objects.requireNonNull(sagaId);
+        this.orderId = Objects.requireNonNull(orderId);
+        this.status = Objects.requireNonNull(status);
+        this.step = Objects.requireNonNull(step);
+        this.version = version;
+    }
 
-	public static PlaceOrderSaga start(OrderId orderId) {
-		return new PlaceOrderSaga(
-				IdGenerator.generateTimeBasedUUID(),
-				orderId,
-				SagaStatus.RUNNING,
-				PlaceOrderSagaStep.PLACING_ORDER,
-				0L
-		);
-	}
+    public static PlaceOrderSaga start(OrderId orderId) {
+        return new PlaceOrderSaga(
+                IdGenerator.generateTimeBasedUUID(),
+                orderId,
+                SagaStatus.RUNNING,
+                PlaceOrderSagaStep.PLACING_ORDER,
+                0L
+        );
+    }
 
-	public static PlaceOrderSaga existing(UUID sagaId, OrderId orderId, SagaStatus status, PlaceOrderSagaStep step, long version) {
-		return new PlaceOrderSaga(sagaId, orderId, status, step, version);
-	}
+    public static PlaceOrderSaga existing(UUID sagaId, OrderId orderId, SagaStatus status, PlaceOrderSagaStep step, long version) {
+        return new PlaceOrderSaga(sagaId, orderId, status, step, version);
+    }
 
-	public boolean isRunningAt(PlaceOrderSagaStep step) {
-		return this.status == SagaStatus.RUNNING && this.step == step;
-	}
+    public void moveToInvoicing() {
+        require(isRunningAt(PlaceOrderSagaStep.PLACING_ORDER));
+        changeStepTo(PlaceOrderSagaStep.INVOICING);
+    }
 
-	public boolean isCompensatingAt(PlaceOrderSagaStep step) {
-		return this.status == SagaStatus.COMPENSATING && this.step == step;
-	}
+    public boolean isRunningAt(PlaceOrderSagaStep step) {
+        return this.status == SagaStatus.RUNNING && this.step == step;
+    }
 
-	public boolean isActive() {
-		return this.status == SagaStatus.RUNNING || this.status == SagaStatus.COMPENSATING;
-	}
+    public boolean isCompensatingAt(PlaceOrderSagaStep step) {
+        return this.status == SagaStatus.COMPENSATING && this.step == step;
+    }
 
-	public long version() {
-		return version;
-	}
+    public boolean isActive() {
+        return this.status == SagaStatus.RUNNING || this.status == SagaStatus.COMPENSATING;
+    }
 
-	public PlaceOrderSagaStep step() {
-		return step;
-	}
+    public long version() {
+        return version;
+    }
 
-	public SagaStatus status() {
-		return status;
-	}
+    public PlaceOrderSagaStep step() {
+        return step;
+    }
 
-	public OrderId orderId() {
-		return orderId;
-	}
+    public SagaStatus status() {
+        return status;
+    }
 
-	public UUID sagaId() {
-		return sagaId;
-	}
+    public OrderId orderId() {
+        return orderId;
+    }
 
-	private void require(boolean precondition) {
-		if(!precondition) {
-			throw SagaTransitionException.notAllowed(orderId(), status(), step());
-		}
-	}
+    public UUID sagaId() {
+        return sagaId;
+    }
 
-	private void changeStatusTo(SagaStatus newStatus) {
-		if (this.status().canNotChangeTo(newStatus)) {
-			throw SagaTransitionException.statusChange(orderId(), status(), newStatus);
-		}
-		this.status = newStatus;
-	}
+    private void require(boolean precondition) {
+        if (!precondition) {
+            throw SagaTransitionException.notAllowed(orderId(), status(), step());
+        }
+    }
 
-	private void changeStepTo(PlaceOrderSagaStep newStep) {
-		if (step().canNotChangeTo(newStep)) {
-			throw SagaTransitionException.stepChange(orderId(), step(), newStep);
-		}
-		this.step = newStep;
-	}
+    private void changeStatusTo(SagaStatus newStatus) {
+        if (this.status().canNotChangeTo(newStatus)) {
+            throw SagaTransitionException.statusChange(orderId(), status(), newStatus);
+        }
+        this.status = newStatus;
+    }
 
-	@Override
-	public String toString() {
-		return "PlaceOrderSaga{" +
-				"sagaId=" + sagaId +
-				", orderId=" + orderId +
-				", status=" + status +
-				", step=" + step +
-				", version=" + version +
-				'}';
-	}
+    private void changeStepTo(PlaceOrderSagaStep newStep) {
+        if (step().canNotChangeTo(newStep)) {
+            throw SagaTransitionException.stepChange(orderId(), step(), newStep);
+        }
+        this.step = newStep;
+    }
+
+    @Override
+    public String toString() {
+        return "PlaceOrderSaga{" +
+                "sagaId=" + sagaId +
+                ", orderId=" + orderId +
+                ", status=" + status +
+                ", step=" + step +
+                ", version=" + version +
+                '}';
+    }
+
 }
