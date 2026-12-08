@@ -15,36 +15,54 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class PlaceOrderSagaCoordinator implements ForCoordinatingPlaceOrderSaga {
 
-	private final ForStoringPlaceOrderSagas sagas;
+    private final ForStoringPlaceOrderSagas sagas;
 
-	private final Orders orders;
-	private final OrderSnapshotAssembler orderSnapshotAssembler;
+    private final Orders orders;
+    private final OrderSnapshotAssembler orderSnapshotAssembler;
 
-	private final ForPublishingPlaceOrderSagaIntegrationCommands commands;
+    private final ForPublishingPlaceOrderSagaIntegrationCommands commands;
 
-	@Override
-	@Transactional
-	public void start(String rawOrderId) {
-		OrderId orderId = new OrderId(rawOrderId);
-		Order order = findOrder(orderId);
-		OrderSnapshot snapshot = orderSnapshotAssembler.toSnapshot(order);
-		IssueInvoiceIntegrationCommand command = IssueInvoiceIntegrationCommand.from(snapshot);
+    @Override
+    @Transactional
+    public void start(String rawOrderId) {
+        OrderId orderId = new OrderId(rawOrderId);
+        Order order = findOrder(orderId);
+        OrderSnapshot snapshot = orderSnapshotAssembler.toSnapshot(order);
+        IssueInvoiceIntegrationCommand command = IssueInvoiceIntegrationCommand.from(snapshot);
 
-		PlaceOrderSaga saga = PlaceOrderSaga.start(orderId);
-		saga.moveToInvoicing();
-		sagas.add(saga);
+        PlaceOrderSaga saga = PlaceOrderSaga.start(orderId);
+        saga.moveToInvoicing();
+        sagas.add(saga);
 
-		commands.send(saga.sagaId().toString(), command);
+        commands.send(saga.sagaId().toString(), command);
 
-		log.info("Place order saga started: saga={} order={}", saga.sagaId(), saga.orderId());
-	}
+        log.info("Place order saga started: saga={} order={}", saga.sagaId(), saga.orderId());
+    }
 
-	private Order findOrder(OrderId orderId) {
-		return orders.ofId(orderId).orElseThrow(OrderNotFoundException::new);
-	}
+    @Override
+    @Transactional
+    public void onInvoicePaid(UUID sagaId) {
+        PlaceOrderSaga saga = findSaga(sagaId);
+
+        Order order = findOrder(saga.orderId());
+        order.markAsPaid();
+        orders.add(order);
+
+        //todo
+    }
+
+    private PlaceOrderSaga findSaga(UUID sagaId) {
+        return sagas.ofId(sagaId).orElseThrow(() -> new PlaceOrderSagaNotFoundException(sagaId));
+    }
+
+    private Order findOrder(OrderId orderId) {
+        return orders.ofId(orderId).orElseThrow(OrderNotFoundException::new);
+    }
 }
