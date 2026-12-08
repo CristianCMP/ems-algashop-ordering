@@ -18,42 +18,50 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class OutboxMessage implements Persistable<UUID> {
 
-	@Id
-	private UUID id;
+    @Id
+    private UUID id;
 
-	private String channelName;
+    private String channelName;
 
-	private String aggregateId;
+    private String replyTopic;
 
-	private String eventType;
+    private String aggregateId;
 
-	@JdbcType(PostgreSQLJsonPGObjectJsonType.class)
-	private String payload;
+    private String correlationId;
 
-	private OffsetDateTime createdAt;
+    private String messageType;
 
-	private int attempts;
+    @JdbcType(PostgreSQLJsonPGObjectJsonType.class)
+    private String payload;
 
-	private OffsetDateTime nextAttemptAt;
+    private OffsetDateTime createdAt;
 
-	private String lastError;
+    private int attempts;
 
-	private OffsetDateTime failedAt;
+    private OffsetDateTime nextAttemptAt;
 
-	@Builder
-	public OutboxMessage(String channelName, String aggregateId, String eventType, String payload) {
-		this.id = IdGenerator.generateTimeBasedUUID();
-		this.createdAt = OffsetDateTime.now();
-		this.nextAttemptAt = OffsetDateTime.now();
+    private String lastError;
 
-		this.channelName = channelName;
-		this.aggregateId = aggregateId;
-		this.eventType = eventType;
-		this.payload = payload;
-	}
+    private OffsetDateTime failedAt;
 
-	@Override
-	public boolean isNew() {
-		return true;
-	}
+    @Builder
+    public OutboxMessage(String channelName, String aggregateId,
+                         String messageType, String payload, String correlationId, String replyTopic) {
+        this.id = IdGenerator.generateTimeBasedUUID();
+        this.createdAt = OffsetDateTime.now();
+        this.nextAttemptAt = OffsetDateTime.now();
+
+        this.channelName = channelName;
+        this.aggregateId = aggregateId;
+        this.messageType = messageType;
+        this.payload = payload;
+
+        this.correlationId = correlationId;
+        this.replyTopic = replyTopic;
+    }
+
+    @Override
+    public boolean isNew() {
+        return true;
+    }
 }
