@@ -63,7 +63,7 @@ public class ShoppingCartItem {
         this.setAvailable(available);
     }
 
-    void changePrice(Money price) {
+    void changeItemPrice(Money price) {
         this.setPrice(price);
         this.recalculateTotals();
     }

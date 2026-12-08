@@ -75,7 +75,7 @@ public class ShoppingCart
         Objects.requireNonNull(product);
         Objects.requireNonNull(quantity);
 
-        product.checkOutOfStock();
+        product.checkForQuantity(quantity);
 
         ShoppingCartItem shoppingCartItem = ShoppingCartItem.brandNew()
                 .shoppingCartId(this.id())
@@ -129,14 +129,14 @@ public class ShoppingCart
 
 
     public void changeItemAvailability(ProductId productId, boolean available) {
-        ShoppingCartItem shoppingCartItem = findItem(productId);
+        ShoppingCartItem shoppingCartItem = this.findItem(productId);
         shoppingCartItem.changeAvailability(available);
     }
 
 
-    public void changeItemPrice(ProductId productId, Money money) {
-        ShoppingCartItem shoppingCartItem = findItem(productId);
-        shoppingCartItem.changePrice(money);
+    public void changeItemPrice(ProductId productId, Money price) {
+        ShoppingCartItem shoppingCartItem = this.findItem(productId);
+        shoppingCartItem.changeItemPrice(price);
         this.recalculateTotals();
     }
 
@@ -251,4 +251,5 @@ public class ShoppingCart
     public int hashCode() {
         return Objects.hash(id);
     }
+
 }

@@ -15,11 +15,11 @@ public class OrderCannotBePlacedException extends DomainException {
     }
 
     public static OrderCannotBePlacedException noShippingInfo(OrderId orderId) {
-        return new OrderCannotBePlacedException(String.format(ERROR_ORDER_CANNOT_BE_PLACED_HAS_NO_SHIPPING, orderId));
+        return new OrderCannotBePlacedException(String.format(ERROR_ORDER_CANNOT_BE_PLACED_HAS_NO_SHIPPING_INFO, orderId));
     }
 
     public static OrderCannotBePlacedException noBillingInfo(OrderId orderId) {
-        return new OrderCannotBePlacedException(String.format(ERROR_ORDER_CANNOT_BE_PLACED_HAS_NO_BILLING, orderId));
+        return new OrderCannotBePlacedException(String.format(ERROR_ORDER_CANNOT_BE_PLACED_HAS_NO_BILLING_INFO, orderId));
     }
 
     public static OrderCannotBePlacedException noPaymentMethod(OrderId orderId) {
