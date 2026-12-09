@@ -26,7 +26,7 @@ public class SecurityAnnotations {
 
     @Target({ElementType.METHOD, ElementType.TYPE})
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:read')")
+    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:read') and not hasRole('CUSTOMER')")
     public @interface CanReadShoppingCarts {}
 
     @Target({ElementType.METHOD, ElementType.TYPE})
@@ -60,4 +60,9 @@ public class SecurityAnnotations {
     @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasAuthority('SCOPE_shopping-carts:write') and hasRole('CUSTOMER')")
     public @interface CanWriteMyShoppingCart {}
+
+    @Target({ElementType.METHOD, ElementType.TYPE})
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_metrics:read') and hasRole('MANAGER')")
+    public @interface CanReadMetrics {}
 }
