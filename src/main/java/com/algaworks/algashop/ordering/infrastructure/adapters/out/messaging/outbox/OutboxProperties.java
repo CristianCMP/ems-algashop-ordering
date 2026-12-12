@@ -39,6 +39,9 @@ public class OutboxProperties {
 	@NotNull
 	private Duration batchDeadLine;
 
+	@NotNull
+	private boolean deleteAfterRecord = false;
+
 	@Data
 	public static class Dispatcher {
 		private boolean enabled = false;
